@@ -2,14 +2,14 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Lớp Toán Thầy Lâm</title>
+<title>K3STUDY</title>
 <meta name="theme-color" content="#0a3d8f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="K3STUDY">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>window.API_URL = "https://script.google.com/macros/s/AKfycbwC8PyVBHHCw7GzuBwQ42DAM9EQtX155wPBB67U0MA9X9l5ikeDyYAm1JQlWqNxUh2O/exec"; window.BAN_APP = "20261210-162516";
+<script>window.API_URL = "https://script.google.com/macros/s/AKfycbwC8PyVBHHCw7GzuBwQ42DAM9EQtX155wPBB67U0MA9X9l5ikeDyYAm1JQlWqNxUh2O/exec"; window.BAN_APP = "20261210-163123";
 if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -167,8 +167,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
   <div class="in">
     <div class="brand">
       <img data-logo alt="K3 Study">
-      <h1 id="lgTen">Tra cứu học tập</h1>
-      <p>Dành cho phụ huynh học sinh</p>
+      <h1>K3STUDY</h1>
+      <p><span id="lgTen">Lớp Toán Thầy Lâm</span> · Dành cho phụ huynh</p>
     </div>
     <div class="lgcard">
       <form id="frmLogin" autocomplete="on">
@@ -335,7 +335,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
   /* ---- đăng nhập ---- */
   goi('thongTinChung').then(function (c) {
     $('lgTen').textContent = c.tenLop;
-    document.title = c.tenLop;
+    document.title = 'K3STUDY';
     if (c.lienHe) $('lgHint').innerHTML = 'Không đăng nhập được? Gọi giáo vụ: <a href="tel:' + esc(c.lienHe) + '">' + esc(c.lienHe) + '</a>';
   }).catch(function () {});
 
@@ -399,7 +399,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
 
   function ve() {
     var d = S.data;
-    $('hdLop').textContent = d.cfg.tenLop + ' · ' + d.hs.lop;
+    $('hdLop').textContent = 'K3STUDY · ' + d.hs.lop;
     $('hdTen').textContent = d.hs.ten;
     var no = chuaDong().length;
     $('tabBar').innerHTML = TABS.map(function (t) {
