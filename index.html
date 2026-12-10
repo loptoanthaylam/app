@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>window.API_URL = "https://script.google.com/macros/s/AKfycbwC8PyVBHHCw7GzuBwQ42DAM9EQtX155wPBB67U0MA9X9l5ikeDyYAm1JQlWqNxUh2O/exec"; window.BAN_APP = "20261210-163123";
+<script>window.API_URL = "https://script.google.com/macros/s/AKfycbwC8PyVBHHCw7GzuBwQ42DAM9EQtX155wPBB67U0MA9X9l5ikeDyYAm1JQlWqNxUh2O/exec"; window.BAN_APP = "20261210-201640";
 if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -73,6 +73,14 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
   header.top h2 { margin: 1px 0 0; font-size: 19px; font-weight: 700; line-height: 1.25; }
   .icon-btn { width: 40px; height: 40px; flex: none; display: grid; place-items: center; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.18); color: #fff; border-radius: 12px; padding: 0; }
   .icon-btn:active { background: rgba(255,255,255,.28); }
+  .icon-btn.quay svg.i { animation: sp .9s linear infinite; }
+  /* Chọn con (phụ huynh có từ 2 con) – hiện ở mọi mục */
+  .conbar { max-width: 560px; margin: 12px auto 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .conbar::-webkit-scrollbar { display: none; }
+  .conbar button { flex: none; display: flex; align-items: center; gap: 7px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.14); color: #fff; border-radius: 999px; padding: 4px 13px 4px 4px; font-size: 13.5px; font-weight: 600; }
+  .conbar button .av { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.25); display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+  .conbar button.on { background: #fff; color: var(--pri-2); border-color: #fff; box-shadow: 0 4px 12px rgba(0,20,60,.2); }
+  .conbar button.on .av { background: var(--grad); color: #fff; }
   .main { margin-top: -44px; }
   .card { background: var(--card); border-radius: var(--r); padding: 16px; box-shadow: var(--sh); margin-bottom: 12px; }
   .card h3 { margin: 0 0 10px; font-size: 16px; font-weight: 700; }
@@ -195,10 +203,10 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
         <div class="lop" id="hdLop"></div>
         <h2 id="hdTen"></h2>
       </div>
-      <button class="icon-btn hidden" id="btnDoi" title="Đổi học sinh" aria-label="Đổi học sinh"><span data-ic="doi"></span></button>
       <button class="icon-btn" id="btnReload" title="Tải lại" aria-label="Tải lại"><span data-ic="tailai"></span></button>
       <button class="icon-btn" id="btnOut" title="Đăng xuất" aria-label="Đăng xuất"><span data-ic="thoat"></span></button>
     </div>
+    <div class="conbar hidden" id="conBar" role="tablist" aria-label="Chọn con"></div>
   </header>
   <div class="wrap main" id="view"></div>
   <nav class="tabs"><div class="in" id="tabBar"></div></nav>
@@ -339,24 +347,34 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
     if (c.lienHe) $('lgHint').innerHTML = 'Không đăng nhập được? Gọi giáo vụ: <a href="tel:' + esc(c.lienHe) + '">' + esc(c.lienHe) + '</a>';
   }).catch(function () {});
 
+  /*
+   * Đăng nhập bằng SĐT: máy chủ trả dữ liệu của TẤT CẢ các con một lần ({con: [...]}).
+   * Có "Ghi nhớ" thì lưu cả dữ liệu trên máy: lần sau mở app hiện ngay, rồi tự cập nhật ngầm.
+   * Đổi con bằng thanh tên ở đầu trang, không phải gọi lại máy chủ.
+   */
+  S.con = []; S.sdt = '';
   var daLuu = doc();
-  if (daLuu) { $('inSdt').value = daLuu.sdt; moApp(true, daLuu.ma || ''); }
+  if (daLuu && daLuu.sdt) {
+    $('inSdt').value = daLuu.sdt;
+    if (daLuu.con && daLuu.con.length) { S.sdt = daLuu.sdt; nhanDuLieu(daLuu.con, daLuu.ma, true); capNhatNgam(); }
+    else moApp(true);
+  }
 
-  $('frmLogin').addEventListener('submit', function (e) { e.preventDefault(); moApp(false, ''); });
+  $('frmLogin').addEventListener('submit', function (e) { e.preventDefault(); moApp(false); });
 
-  /* Đăng nhập bằng SĐT. Nếu SĐT có từ 2 con, server trả danh sách để phụ huynh chọn. */
-  function moApp(tuDong, ma) {
+  function ghiNho() {
+    if (!S.sdt) return;
+    if ($('inNho').checked) luu({ sdt: S.sdt, ma: S.ma || '', con: S.con, luc: Date.now() });
+    else luu(null);
+  }
+
+  function moApp(tuDong) {
     var sdt = $('inSdt').value.trim();
     $('lgErr').classList.add('hidden');
     $('btnLogin').disabled = true; $('btnLogin').textContent = 'Đang tải…';
-    goi('dangNhap', sdt, ma).then(function (d) {
-      if (d.chonCon) { hienChon(d.chonCon); return; }
-      luu($('inNho').checked ? { ma: d.ma || ma, sdt: sdt } : null);
-      S.data = d; S.ma = d.ma || ma; S.tab = 'tong';
-      $('btnDoi').classList.toggle('hidden', !(d.soCon > 1));
-      $('scrLogin').classList.add('hidden'); $('scrApp').classList.remove('hidden');
-      window.scrollTo(0, 0);
-      ve();
+    goi('dangNhapTatCa', sdt).then(function (d) {
+      S.sdt = sdt;
+      nhanDuLieu(d.con, tuDong && daLuu ? daLuu.ma : '');
     }).catch(function (e) {
       if (tuDong) luu(null);
       $('scrApp').classList.add('hidden'); $('scrLogin').classList.remove('hidden');
@@ -365,34 +383,91 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
     }).then(function () { $('btnLogin').disabled = false; $('btnLogin').textContent = 'Xem thông tin'; });
   }
 
-  function hienChon(ds) {
+  /* Nhận danh sách con. Đã chọn con trước đó (hoặc chỉ có 1 con) thì mở luôn, chưa thì hiện danh sách chọn. */
+  function nhanDuLieu(con, maMuon, giuTab) {
+    S.con = con || [];
+    if (!S.con.length) return;
+    var ma = maMuon || S.ma;
+    var co = S.con.filter(function (c) { return c.ma === ma; })[0];
+    if (!co && S.con.length === 1) co = S.con[0];
+    if (!co) { ghiNho(); hienChon(); return; }
+    moCon(co.ma, giuTab);
+  }
+
+  function moCon(ma, giuTab) {
+    var c = S.con.filter(function (x) { return x.ma === ma; })[0] || S.con[0];
+    var doiCon = S.ma !== c.ma;
+    S.data = c; S.ma = c.ma;
+    if (!giuTab) S.tab = 'tong';
+    if (doiCon) S.ccThang = '';
+    ghiNho();
+    $('lgChon').classList.add('hidden'); $('frmLogin').classList.remove('hidden');
+    $('scrLogin').classList.add('hidden'); $('scrApp').classList.remove('hidden');
+    ve();
+  }
+
+  function chuDau(ten) { return (String(ten).trim().split(' ').pop() || '?').charAt(0).toUpperCase(); }
+  function tenGoi(ten) { var w = String(ten).trim().split(/\s+/); return w.slice(-2).join(' '); }
+
+  function hienChon() {
     $('scrApp').classList.add('hidden'); $('scrLogin').classList.remove('hidden');
     $('frmLogin').classList.add('hidden');
-    var h = '<div class="chon-tt">Số này có ' + ds.length + ' học sinh. Phụ huynh chọn con để xem:</div>';
-    h += ds.map(function (c) {
-      var chu = (c.ten.trim().split(' ').pop() || '?').charAt(0).toUpperCase();
-      return '<button type="button" class="chon" data-ma="' + esc(c.ma) + '"><span class="av">' + esc(chu) + '</span><span><b>' + esc(c.ten) + '</b><span class="small muted">' + esc(c.lop) + '</span></span><span class="mt">›</span></button>';
+    var h = '<div class="chon-tt">Số này có ' + S.con.length + ' học sinh. Phụ huynh chọn con để xem:</div>';
+    h += S.con.map(function (c) {
+      return '<button type="button" class="chon" data-ma="' + esc(c.ma) + '"><span class="av">' + esc(chuDau(c.hs.ten)) + '</span><span><b>' + esc(c.hs.ten) + '</b><span class="small muted">' + esc(c.hs.lop) + '</span></span><span class="mt">›</span></button>';
     }).join('');
+    h += '<p class="small muted" style="text-align:center;margin:12px 0 0">Vào app rồi vẫn đổi được con ở ngay đầu trang.</p>';
     h += '<p class="hint"><button type="button" class="linkbtn" id="btnSoKhac">← Nhập số điện thoại khác</button></p>';
     $('lgChon').innerHTML = h; $('lgChon').classList.remove('hidden');
     $('lgChon').querySelectorAll('[data-ma]').forEach(function (b) {
-      b.onclick = function () { $('lgChon').classList.add('hidden'); $('frmLogin').classList.remove('hidden'); moApp(false, b.dataset.ma); };
+      b.onclick = function () { S.ma = ''; moCon(b.dataset.ma); window.scrollTo(0, 0); };
     });
-    $('btnSoKhac').onclick = function () { luu(null); $('lgChon').classList.add('hidden'); $('frmLogin').classList.remove('hidden'); $('inSdt').focus(); };
+    $('btnSoKhac').onclick = function () { luu(null); S.con = []; S.sdt = ''; $('lgChon').classList.add('hidden'); $('frmLogin').classList.remove('hidden'); $('inSdt').focus(); };
   }
 
-  $('btnOut').onclick = function () {
-    luu(null); S.data = null; S.ma = ''; $('inSdt').value = '';
+  /* Thanh chọn con ở đầu trang (chỉ hiện khi có từ 2 con) */
+  function veConBar() {
+    var bar = $('conBar');
+    if (S.con.length < 2) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
+    bar.classList.remove('hidden');
+    bar.innerHTML = S.con.map(function (c) {
+      var on = c.ma === S.ma;
+      return '<button type="button" role="tab" aria-selected="' + on + '" class="' + (on ? 'on' : '') + '" data-con="' + esc(c.ma) + '"><span class="av">' + esc(chuDau(c.hs.ten)) + '</span>' + esc(tenGoi(c.hs.ten)) + '</button>';
+    }).join('');
+    bar.querySelectorAll('[data-con]').forEach(function (b) {
+      b.onclick = function () { if (b.dataset.con !== S.ma) { moCon(b.dataset.con, true); toast('Đang xem: ' + S.data.hs.ten); } };
+    });
+    var on = bar.querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  /* Lấy dữ liệu mới từ máy chủ mà không che màn hình đang xem */
+  function capNhatNgam(baoXong) {
+    if (!S.sdt || capNhatNgam.dang) return;
+    capNhatNgam.dang = true;
+    $('btnReload').classList.add('quay');
+    goi('dangNhapTatCa', S.sdt).then(function (d) {
+      nhanDuLieu(d.con, S.ma, true);
+      if (baoXong) toast('Đã cập nhật');
+    }).catch(function (e) {
+      var m = (e && e.message) || '';
+      if (/Không tìm thấy học sinh/.test(m)) { dangXuat(); $('lgErr').textContent = m; $('lgErr').classList.remove('hidden'); return; }
+      toast(baoXong ? (m || 'Lỗi tải dữ liệu') : 'Chưa kết nối được, đang xem dữ liệu đã lưu');
+    }).then(function () { capNhatNgam.dang = false; $('btnReload').classList.remove('quay'); });
+  }
+
+  function dangXuat() {
+    luu(null); S.data = null; S.ma = ''; S.con = []; S.sdt = ''; $('inSdt').value = '';
     $('lgChon').classList.add('hidden'); $('frmLogin').classList.remove('hidden');
     $('scrApp').classList.add('hidden'); $('scrLogin').classList.remove('hidden');
-  };
-  $('btnDoi').onclick = function () { moApp(false, ''); };
-  $('btnReload').onclick = function () {
-    $('view').innerHTML = '<div class="spin"></div>';
-    goi('dangNhap', $('inSdt').value.trim(), S.ma || '')
-      .then(function (d) { if (d.chonCon) return hienChon(d.chonCon); S.data = d; ve(); toast('Đã cập nhật'); })
-      .catch(function (e) { toast(e.message || 'Lỗi tải dữ liệu'); ve(); });
-  };
+  }
+  $('btnOut').onclick = dangXuat;
+  $('btnReload').onclick = function () { capNhatNgam(true); };
+  // Mở lại app từ nền sau hơn 10 phút thì tự cập nhật
+  var luocAn = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') luocAn = Date.now();
+    else if (S.data && luocAn && Date.now() - luocAn > 600000) capNhatNgam();
+  });
 
   /* ---- vẽ giao diện ---- */
   function chuaDong() { return S.data.hocPhi.filter(function (h) { return !h.daDong && h.soTien > 0; }); }
@@ -401,6 +476,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
     var d = S.data;
     $('hdLop').textContent = 'K3STUDY · ' + d.hs.lop;
     $('hdTen').textContent = d.hs.ten;
+    veConBar();
     var no = chuaDong().length;
     $('tabBar').innerHTML = TABS.map(function (t) {
       return '<button data-t="' + t.id + '" class="' + (S.tab === t.id ? 'on' : '') + '"><span class="ic">' + ic(t.id) + '</span><span>' + t.ten + '</span>' +
