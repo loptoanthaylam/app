@@ -1,5 +1,5 @@
 // Lưu sẵn khung trang để app mở nhanh; dữ liệu học sinh luôn lấy mới, không lưu.
-const BAN = 'ltl-v1';
+const BAN = 'ltl-v2';
 const KHUNG = ['./', './index.html', './manifest.webmanifest', './icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(BAN).then(c => c.addAll(KHUNG))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
