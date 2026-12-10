@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>window.API_URL = "https://script.google.com/macros/s/AKfycbwC8PyVBHHCw7GzuBwQ42DAM9EQtX155wPBB67U0MA9X9l5ikeDyYAm1JQlWqNxUh2O/exec";
+<script>window.API_URL = "https://script.google.com/macros/s/AKfycbwC8PyVBHHCw7GzuBwQ42DAM9EQtX155wPBB67U0MA9X9l5ikeDyYAm1JQlWqNxUh2O/exec"; window.BAN_APP = "20261210-161643";
 if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,6 +53,15 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
   .btn:disabled { opacity: .6; }
   .err { color: var(--bad); background: var(--bad-soft); padding: 10px 12px; border-radius: 12px; margin-top: 12px; font-size: 14px; }
   .hint { color: var(--muted); font-size: 13px; text-align: center; margin: 18px 0 0; }
+  .chon-tt { font-weight: 700; margin: 16px 0 4px; }
+  .chon { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: #f8faff; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-top: 10px; color: var(--ink); }
+  .chon:active { border-color: var(--pri); background: var(--pri-soft); }
+  .chon .av { width: 40px; height: 40px; border-radius: 50%; background: var(--grad); color: #fff; display: grid; place-items: center; font-weight: 700; flex: none; }
+  .chon b { display: block; }
+  .chon .mt { margin-left: auto; color: var(--pri); font-weight: 700; font-size: 20px; }
+  .bill { display: flex; gap: 10px; align-items: flex-start; background: #e9f5ff; border: 1px solid #c7e3ff; color: #0b3f7a; border-radius: 14px; padding: 12px 14px; margin-top: 12px; font-size: 14px; }
+  .bill svg.i { color: var(--pri); margin-top: 1px; }
+  .bill a.zbtn { display: inline-block; margin-top: 8px; background: var(--pri); color: #fff; text-decoration: none; font-weight: 700; border-radius: 10px; padding: 7px 12px; font-size: 13px; }
   .slogan { text-align: center; color: #9aa5bd; font-size: 12px; margin-top: 18px; letter-spacing: .3px; }
 
   /* Khung chính */
@@ -165,12 +174,11 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
       <form id="frmLogin" autocomplete="on">
         <label for="inSdt">Số điện thoại phụ huynh</label>
         <div class="field"><span data-ic="dt"></span><input id="inSdt" type="tel" inputmode="numeric" placeholder="Số đã đăng kí với lớp" required></div>
-        <label for="inMa">Tên của con</label>
-        <div class="field"><span data-ic="nguoi"></span><input id="inMa" type="text" placeholder="VD: Phương hoặc Lan Phương" required></div>
         <label class="check"><input id="inNho" type="checkbox" checked><span>Ghi nhớ trên máy này</span></label>
         <button class="btn" id="btnLogin" type="submit">Xem thông tin</button>
         <div id="lgErr" class="err hidden"></div>
       </form>
+      <div id="lgChon" class="hidden"></div>
       <p class="hint" id="lgHint">Không đăng nhập được? Liên hệ giáo vụ của lớp.</p>
     </div>
     <div id="lgCai"></div>
@@ -187,6 +195,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
         <div class="lop" id="hdLop"></div>
         <h2 id="hdTen"></h2>
       </div>
+      <button class="icon-btn hidden" id="btnDoi" title="Đổi học sinh" aria-label="Đổi học sinh"><span data-ic="doi"></span></button>
       <button class="icon-btn" id="btnReload" title="Tải lại" aria-label="Tải lại"><span data-ic="tailai"></span></button>
       <button class="icon-btn" id="btnOut" title="Đăng xuất" aria-label="Đăng xuất"><span data-ic="thoat"></span></button>
     </div>
@@ -211,6 +220,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
     gio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     cai: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7.5v7M9 11.5l3 3 3-3"/>',
     dt: '<path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+    doi: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M16 14.2a5.5 5.5 0 0 1 6 5.8"/>',
+    zalo: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z"/><path d="M8.5 8h4l-4 4h4M15.5 8v4"/>',
     nguoi: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     sach: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M19 19v2H6"/>',
   };
@@ -309,6 +320,18 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
   });
   $('lgCai').innerHTML = huongDanCai();
 
+  /* ---- tự cập nhật: bản web (GitHub Pages) so số phiên bản mỗi lần mở app, có bản mới thì tải lại ---- */
+  function kiemTraBanMoi() {
+    if (!window.BAN_APP || !window.fetch) return;
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ban || j.ban === window.BAN_APP) return;
+      try { if (sessionStorage.getItem('ban_da_tai') === j.ban) return; sessionStorage.setItem('ban_da_tai', j.ban); } catch (e) {}
+      location.reload();
+    }).catch(function () {});
+  }
+  kiemTraBanMoi();
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') kiemTraBanMoi(); });
+
   /* ---- đăng nhập ---- */
   goi('thongTinChung').then(function (c) {
     $('lgTen').textContent = c.tenLop;
@@ -317,34 +340,57 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
   }).catch(function () {});
 
   var daLuu = doc();
-  if (daLuu) { $('inMa').value = daLuu.ma; $('inSdt').value = daLuu.sdt; moApp(true); }
+  if (daLuu) { $('inSdt').value = daLuu.sdt; moApp(true, daLuu.ma || ''); }
 
-  $('frmLogin').addEventListener('submit', function (e) { e.preventDefault(); moApp(false); });
+  $('frmLogin').addEventListener('submit', function (e) { e.preventDefault(); moApp(false, ''); });
 
-  function moApp(tuDong) {
-    var ma = $('inMa').value.trim(), sdt = $('inSdt').value.trim();
+  /* Đăng nhập bằng SĐT. Nếu SĐT có từ 2 con, server trả danh sách để phụ huynh chọn. */
+  function moApp(tuDong, ma) {
+    var sdt = $('inSdt').value.trim();
     $('lgErr').classList.add('hidden');
     $('btnLogin').disabled = true; $('btnLogin').textContent = 'Đang tải…';
     goi('dangNhap', sdt, ma).then(function (d) {
-      luu($('inNho').checked ? { ma: ma, sdt: sdt } : null);
-      S.data = d;
+      if (d.chonCon) { hienChon(d.chonCon); return; }
+      luu($('inNho').checked ? { ma: d.ma || ma, sdt: sdt } : null);
+      S.data = d; S.ma = d.ma || ma; S.tab = 'tong';
+      $('btnDoi').classList.toggle('hidden', !(d.soCon > 1));
       $('scrLogin').classList.add('hidden'); $('scrApp').classList.remove('hidden');
+      window.scrollTo(0, 0);
       ve();
     }).catch(function (e) {
       if (tuDong) luu(null);
+      $('scrApp').classList.add('hidden'); $('scrLogin').classList.remove('hidden');
       $('lgErr').textContent = (e && e.message) || 'Có lỗi, vui lòng thử lại.';
       $('lgErr').classList.remove('hidden');
     }).then(function () { $('btnLogin').disabled = false; $('btnLogin').textContent = 'Xem thông tin'; });
   }
 
+  function hienChon(ds) {
+    $('scrApp').classList.add('hidden'); $('scrLogin').classList.remove('hidden');
+    $('frmLogin').classList.add('hidden');
+    var h = '<div class="chon-tt">Số này có ' + ds.length + ' học sinh. Phụ huynh chọn con để xem:</div>';
+    h += ds.map(function (c) {
+      var chu = (c.ten.trim().split(' ').pop() || '?').charAt(0).toUpperCase();
+      return '<button type="button" class="chon" data-ma="' + esc(c.ma) + '"><span class="av">' + esc(chu) + '</span><span><b>' + esc(c.ten) + '</b><span class="small muted">' + esc(c.lop) + '</span></span><span class="mt">›</span></button>';
+    }).join('');
+    h += '<p class="hint"><button type="button" class="linkbtn" id="btnSoKhac">← Nhập số điện thoại khác</button></p>';
+    $('lgChon').innerHTML = h; $('lgChon').classList.remove('hidden');
+    $('lgChon').querySelectorAll('[data-ma]').forEach(function (b) {
+      b.onclick = function () { $('lgChon').classList.add('hidden'); $('frmLogin').classList.remove('hidden'); moApp(false, b.dataset.ma); };
+    });
+    $('btnSoKhac').onclick = function () { luu(null); $('lgChon').classList.add('hidden'); $('frmLogin').classList.remove('hidden'); $('inSdt').focus(); };
+  }
+
   $('btnOut').onclick = function () {
-    luu(null); S.data = null; $('inSdt').value = '';
+    luu(null); S.data = null; S.ma = ''; $('inSdt').value = '';
+    $('lgChon').classList.add('hidden'); $('frmLogin').classList.remove('hidden');
     $('scrApp').classList.add('hidden'); $('scrLogin').classList.remove('hidden');
   };
+  $('btnDoi').onclick = function () { moApp(false, ''); };
   $('btnReload').onclick = function () {
     $('view').innerHTML = '<div class="spin"></div>';
-    goi('dangNhap', $('inSdt').value.trim(), $('inMa').value.trim())
-      .then(function (d) { S.data = d; ve(); toast('Đã cập nhật'); })
+    goi('dangNhap', $('inSdt').value.trim(), S.ma || '')
+      .then(function (d) { if (d.chonCon) return hienChon(d.chonCon); S.data = d; ve(); toast('Đã cập nhật'); })
       .catch(function (e) { toast(e.message || 'Lỗi tải dữ liệu'); ve(); });
   };
 
@@ -482,6 +528,9 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
         if (x.qr) s += '<div class="qrbox"><img class="qr" alt="Mã QR chuyển khoản" src="' + esc(x.qr) + '"><div class="small muted">Mở app ngân hàng → Quét QR (đã điền sẵn số tiền và nội dung)</div></div>';
         s += '<div class="bank">' + kv('Ngân hàng', c.nganHang) + kv('Số tài khoản', c.stk, c.stk) + kv('Chủ tài khoản', c.chuTk) +
           kv('Số tiền', tien(x.soTien), String(x.soTien)) + kv('Nội dung CK', x.noiDungCK, x.noiDungCK) + '</div>';
+        var gv = c.lienHe || '0326591656';
+        s += '<div class="bill">' + ic('zalo') + '<div>Chuyển khoản xong, phụ huynh vui lòng <b>gửi lại ảnh bill</b> qua Zalo Giáo vụ <b>' + esc(gv) + '</b> để lớp xác nhận.' +
+          '<br><a class="zbtn" href="https://zalo.me/' + esc(String(gv).replace(/\D/g, '')) + '" target="_blank" rel="noopener">Gửi bill qua Zalo</a></div></div>';
         if (x.tamTinh) s += '<div class="fee-note">Số tiền tạm tính theo lịch học. Giáo vụ sẽ xác nhận khi lập bảng học phí tháng.</div>';
       }
       return s + '</div>';
