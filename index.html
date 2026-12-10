@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>window.API_URL = "https://script.google.com/macros/s/AKfycbwC8PyVBHHCw7GzuBwQ42DAM9EQtX155wPBB67U0MA9X9l5ikeDyYAm1JQlWqNxUh2O/exec"; window.BAN_APP = "20261210-201640";
+<script>window.API_URL = "https://script.google.com/macros/s/AKfycbwC8PyVBHHCw7GzuBwQ42DAM9EQtX155wPBB67U0MA9X9l5ikeDyYAm1JQlWqNxUh2O/exec"; window.BAN_APP = "20261210-210941";
 if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -151,6 +151,9 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
   .fee-note { background: var(--bg); border-radius: 12px; padding: 10px 12px; font-size: 13px; color: var(--muted); margin-top: 10px; }
   .paid { display: flex; align-items: center; gap: 6px; color: var(--ok); font-size: 13px; font-weight: 600; margin-top: 6px; }
   .paid svg.i { width: 16px; height: 16px; }
+  .gopds { background: #f6f8fc; border-radius: 14px; padding: 2px 12px; margin-top: 10px; }
+  .gopds .kv:first-child { border-top: 0; }
+  .gopds .kv .v { white-space: nowrap; word-break: normal; }
 
   /* Thanh tab */
   nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
@@ -352,11 +355,11 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
    * Có "Ghi nhớ" thì lưu cả dữ liệu trên máy: lần sau mở app hiện ngay, rồi tự cập nhật ngầm.
    * Đổi con bằng thanh tên ở đầu trang, không phải gọi lại máy chủ.
    */
-  S.con = []; S.sdt = '';
+  S.con = []; S.sdt = ''; S.gop = null;
   var daLuu = doc();
   if (daLuu && daLuu.sdt) {
     $('inSdt').value = daLuu.sdt;
-    if (daLuu.con && daLuu.con.length) { S.sdt = daLuu.sdt; nhanDuLieu(daLuu.con, daLuu.ma, true); capNhatNgam(); }
+    if (daLuu.con && daLuu.con.length) { S.sdt = daLuu.sdt; S.gop = daLuu.gop || null; nhanDuLieu(daLuu.con, daLuu.ma, true); capNhatNgam(); }
     else moApp(true);
   }
 
@@ -364,7 +367,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
 
   function ghiNho() {
     if (!S.sdt) return;
-    if ($('inNho').checked) luu({ sdt: S.sdt, ma: S.ma || '', con: S.con, luc: Date.now() });
+    if ($('inNho').checked) luu({ sdt: S.sdt, ma: S.ma || '', con: S.con, gop: S.gop, luc: Date.now() });
     else luu(null);
   }
 
@@ -373,7 +376,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
     $('lgErr').classList.add('hidden');
     $('btnLogin').disabled = true; $('btnLogin').textContent = 'Đang tải…';
     goi('dangNhapTatCa', sdt).then(function (d) {
-      S.sdt = sdt;
+      S.sdt = sdt; S.gop = d.gop || null;
       nhanDuLieu(d.con, tuDong && daLuu ? daLuu.ma : '');
     }).catch(function (e) {
       if (tuDong) luu(null);
@@ -422,7 +425,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
     $('lgChon').querySelectorAll('[data-ma]').forEach(function (b) {
       b.onclick = function () { S.ma = ''; moCon(b.dataset.ma); window.scrollTo(0, 0); };
     });
-    $('btnSoKhac').onclick = function () { luu(null); S.con = []; S.sdt = ''; $('lgChon').classList.add('hidden'); $('frmLogin').classList.remove('hidden'); $('inSdt').focus(); };
+    $('btnSoKhac').onclick = function () { luu(null); S.con = []; S.sdt = ''; S.gop = null; $('lgChon').classList.add('hidden'); $('frmLogin').classList.remove('hidden'); $('inSdt').focus(); };
   }
 
   /* Thanh chọn con ở đầu trang (chỉ hiện khi có từ 2 con) */
@@ -446,6 +449,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
     capNhatNgam.dang = true;
     $('btnReload').classList.add('quay');
     goi('dangNhapTatCa', S.sdt).then(function (d) {
+      S.gop = d.gop || null;
       nhanDuLieu(d.con, S.ma, true);
       if (baoXong) toast('Đã cập nhật');
     }).catch(function (e) {
@@ -456,7 +460,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
   }
 
   function dangXuat() {
-    luu(null); S.data = null; S.ma = ''; S.con = []; S.sdt = ''; $('inSdt').value = '';
+    luu(null); S.data = null; S.ma = ''; S.con = []; S.sdt = ''; S.gop = null; $('inSdt').value = '';
     $('lgChon').classList.add('hidden'); $('frmLogin').classList.remove('hidden');
     $('scrApp').classList.add('hidden'); $('scrLogin').classList.remove('hidden');
   }
@@ -532,6 +536,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
     if (next) h += '<div class="next">' + ic('gio') + '<div>Buổi tới: ' + esc(next) + '</div></div>';
     if (no.length) h += '<div class="card"><div class="fee-head"><div><h3 style="margin:0">Học phí cần đóng</h3><div class="money" style="color:var(--bad)">' + tien(tongNo) + '</div><div class="small muted">' +
       no.map(function (x) { return 'Tháng ' + x.nhan; }).join(', ') + '</div></div><button class="copy" data-go="hp" style="padding:8px 12px">Đóng ngay</button></div></div>';
+    if (S.gop) h += '<div class="card"><div class="fee-head"><div><h3 style="margin:0">Đóng gộp cho ' + S.gop.soCon + ' con</h3><div class="money" style="color:var(--bad)">' + tien(S.gop.soTien) + '</div><div class="small muted">Một mã QR cho tất cả khoản chưa đóng</div></div><button class="copy" data-go="hp" style="padding:8px 12px">Đóng gộp</button></div></div>';
     h += '<div class="card"><h3>Nhận xét tháng</h3>' + (nx ? nxCard(nx) : '<div class="empty">Chưa có nhận xét</div>') + '</div>';
     var dg = d.diem.slice(0, 3);
     h += '<div class="card"><div class="fee-head"><h3>Điểm gần đây</h3><button class="linkbtn small" data-go="diem">Xem tất cả</button></div>' +
@@ -590,10 +595,36 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
       x.muc.map(function (m) { return '<div class="kv"><span class="muted">' + esc(m[0]) + '</span><span class="v" style="word-break:normal">' + esc(m[1]) + '</span></div>'; }).join('') + '</div>';
   }
 
+  /* Mã QR + thông tin tài khoản + nhắc gửi bill, dùng cho từng khoản và cho khoản gộp */
+  function khoiCK(c, soTien, noiDung, qr) {
+    var s = '';
+    if (qr) s += '<div class="qrbox"><img class="qr" alt="Mã QR chuyển khoản" src="' + esc(qr) + '"><div class="small muted">Mở app ngân hàng → Quét QR (đã điền sẵn số tiền và nội dung)</div></div>';
+    s += '<div class="bank">' + kv('Ngân hàng', c.nganHang) + kv('Số tài khoản', c.stk, c.stk) + kv('Chủ tài khoản', c.chuTk) +
+      kv('Số tiền', tien(soTien), String(soTien)) + kv('Nội dung CK', noiDung, noiDung) + '</div>';
+    var gv = c.lienHe || '0326591656';
+    s += '<div class="bill">' + ic('zalo') + '<div>Chuyển khoản xong, phụ huynh vui lòng <b>gửi lại ảnh bill</b> qua Zalo Giáo vụ <b>' + esc(gv) + '</b> để lớp xác nhận.' +
+      '<br><a class="zbtn" href="https://zalo.me/' + esc(String(gv).replace(/\D/g, '')) + '" target="_blank" rel="noopener">Gửi bill qua Zalo</a></div></div>';
+    return s;
+  }
+
+  /* Phụ huynh có từ 2 con còn nợ: 1 mã QR cho tổng các khoản chưa đóng của các con */
+  function vGop() {
+    var g = S.gop; if (!g) return '';
+    var s = '<div class="card fee no gop"><div class="fee-head"><div><div class="muted small">Đóng gộp cho ' + g.soCon + ' con</div><div class="money">' + tien(g.soTien) + '</div></div><span class="pill p-bad">Chưa đóng</span></div>';
+    s += '<div class="gopds">' + g.khoan.map(function (k) {
+      return '<div class="kv"><span><b>' + esc(tenGoi(k.ten)) + '</b><span class="muted"> · Tháng ' + esc(k.nhan) + (k.lop ? ' · ' + esc(k.lop) : '') + '</span></span><span class="v">' + tien(k.soTien) + '</span></div>';
+    }).join('') + '</div>';
+    s += khoiCK(S.data.cfg, g.soTien, g.noiDungCK, g.qr);
+    s += '<div class="fee-note">Chuyển một lần cho tất cả các khoản trên. Nếu muốn đóng riêng từng con, chọn tên con ở đầu trang và dùng mã QR của từng tháng bên dưới.</div>';
+    return s + '</div>';
+  }
+
   function vHP() {
     var d = S.data, c = d.cfg;
-    if (!d.hocPhi.length) return '<div class="card"><div class="empty">Chưa có thông tin học phí</div></div>';
+    if (!d.hocPhi.length && !S.gop) return '<div class="card"><div class="empty">Chưa có thông tin học phí</div></div>';
     var h = c.hanDong ? '<div class="notice">' + ic('lich') + '<div>Hạn đóng học phí: <b>' + esc(c.hanDong) + '</b></div></div>' : '';
+    h += vGop();
+    if (S.gop && d.hocPhi.length) h += '<div class="small muted" style="margin:4px 4px 10px;font-weight:600">Học phí riêng của ' + esc(d.hs.ten) + '</div>';
     h += d.hocPhi.map(function (x) {
       var pill = x.daDong ? '<span class="pill p-ok">Đã đóng</span>' : x.soTien <= 0 ? '<span class="pill p-pri">Miễn phí</span>' : x.tamTinh ? '<span class="pill p-warn">Tạm tính</span>' : '<span class="pill p-bad">Chưa đóng</span>';
       var s = '<div class="card fee ' + (x.daDong || x.soTien <= 0 ? 'ok' : 'no') + '"><div class="fee-head"><div><div class="muted small">Tháng ' + esc(x.nhan) + (x.lop ? ' · ' + esc(x.lop) : '') + '</div><div class="money">' + tien(x.soTien) + '</div></div>' + pill + '</div>' +
@@ -601,12 +632,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
       if (x.ghiChu) s += '<div class="fee-note">' + esc(x.ghiChu) + '</div>';
       if (x.daDong) s += x.ngayDong ? '<div class="paid">' + ic('cc') + 'Đã nhận ngày ' + esc(x.ngayDong) + '</div>' : '';
       else if (x.soTien > 0) {
-        if (x.qr) s += '<div class="qrbox"><img class="qr" alt="Mã QR chuyển khoản" src="' + esc(x.qr) + '"><div class="small muted">Mở app ngân hàng → Quét QR (đã điền sẵn số tiền và nội dung)</div></div>';
-        s += '<div class="bank">' + kv('Ngân hàng', c.nganHang) + kv('Số tài khoản', c.stk, c.stk) + kv('Chủ tài khoản', c.chuTk) +
-          kv('Số tiền', tien(x.soTien), String(x.soTien)) + kv('Nội dung CK', x.noiDungCK, x.noiDungCK) + '</div>';
-        var gv = c.lienHe || '0326591656';
-        s += '<div class="bill">' + ic('zalo') + '<div>Chuyển khoản xong, phụ huynh vui lòng <b>gửi lại ảnh bill</b> qua Zalo Giáo vụ <b>' + esc(gv) + '</b> để lớp xác nhận.' +
-          '<br><a class="zbtn" href="https://zalo.me/' + esc(String(gv).replace(/\D/g, '')) + '" target="_blank" rel="noopener">Gửi bill qua Zalo</a></div></div>';
+        s += khoiCK(c, x.soTien, x.noiDungCK, x.qr);
         if (x.tamTinh) s += '<div class="fee-note">Số tiền tạm tính theo lịch học. Giáo vụ sẽ xác nhận khi lập bảng học phí tháng.</div>';
       }
       return s + '</div>';
