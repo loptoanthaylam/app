@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>window.API_URL = "https://script.google.com/macros/s/AKfycbwC8PyVBHHCw7GzuBwQ42DAM9EQtX155wPBB67U0MA9X9l5ikeDyYAm1JQlWqNxUh2O/exec"; window.BAN_APP = "20261211-171034";
+<script>window.API_URL = "https://script.google.com/macros/s/AKfycbwC8PyVBHHCw7GzuBwQ42DAM9EQtX155wPBB67U0MA9X9l5ikeDyYAm1JQlWqNxUh2O/exec"; window.BAN_APP = "20261211-203413";
 if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -147,6 +147,21 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
   .qrbox { margin: 14px 0 4px; padding: 10px; border: 1px solid var(--line); border-radius: 16px; background: #fff; text-align: center; }
   .qr { display: block; width: 100%; max-width: 260px; margin: 0 auto; min-height: 120px; }
   .qrbox .small { margin-top: 4px; }
+  .ckbtns { display: flex; gap: 8px; margin: 10px 0 2px; }
+  .ckbtns button { flex: 1; padding: 11px 8px; border-radius: 12px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; border: 1px solid var(--pri); }
+  .ckbtns .mo { background: var(--pri); color: #fff; }
+  .ckbtns .luu { background: #fff; color: var(--pri); }
+  .nhphu { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+  .nhkhung { background: #fff; width: 100%; max-width: 480px; max-height: 82vh; border-radius: 20px 20px 0 0; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+  .nhkhung h3 { margin: 0 0 2px; display: flex; justify-content: space-between; align-items: center; }
+  .nhkhung h3 button { border: 0; background: none; font-size: 26px; line-height: 1; color: var(--muted, #64748b); cursor: pointer; padding: 0 4px; }
+  .nhkhung input { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; font: inherit; margin: 8px 0; }
+  .nhds { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .nhds a { display: flex; align-items: center; gap: 10px; padding: 9px 6px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+  .nhds img { width: 36px; height: 36px; border-radius: 9px; flex: none; background: #f1f5f9; }
+  .nhds .ten { flex: 1; font-weight: 600; }
+  .nhds .tag { font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 999px; background: var(--ok-soft, #dcfce7); color: var(--ok, #15803d); white-space: nowrap; }
+  .nhds .gan { font-size: 11px; color: var(--pri); font-weight: 700; }
   .bank { background: #f6f8fc; border-radius: 14px; padding: 2px 12px; margin-top: 12px; }
   .kv { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
   .bank .kv:first-child { border-top: 0; }
@@ -171,7 +186,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
   nav.tabs button.on .ic { background: var(--pri-soft); }
   .badge { position: absolute; top: 3px; left: calc(50% + 10px); background: var(--bad); color: #fff; border-radius: 999px; font-size: 10px; font-weight: 700; min-width: 17px; height: 17px; line-height: 17px; padding: 0 4px; border: 2px solid #fff; box-sizing: content-box; }
 
-  .toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #14213d; color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 9; }
+  .toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #14213d; color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 60; }
   .toast.show { opacity: 1; }
   .spin { width: 24px; height: 24px; border: 3px solid var(--pri-soft); border-top-color: var(--pri); border-radius: 50%; animation: sp .8s linear infinite; margin: 40px auto; }
   @keyframes sp { to { transform: rotate(360deg); } }
@@ -673,6 +688,11 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
   function khoiCK(c, soTien, noiDung, qr) {
     var s = '';
     if (qr) s += '<div class="qrbox"><img class="qr" alt="Mã QR chuyển khoản" src="' + esc(qr) + '"><div class="small muted">Mở app ngân hàng → Quét QR (đã điền sẵn số tiền và nội dung)</div></div>';
+    if (qr || c.stk) {
+      var dl = ' data-tien="' + Math.round(soTien) + '" data-nd="' + esc(noiDung) + '" data-qr="' + esc(qr || '') + '"';
+      s += '<div class="ckbtns">' + (laDienThoai() && c.stk && c.nganHang ? '<button class="mo"' + dl + '>Mở app ngân hàng</button>' : '') +
+        (qr ? '<button class="luu"' + dl + '>Lưu ảnh QR</button>' : '') + '</div>';
+    }
     s += '<div class="bank">' + kv('Ngân hàng', c.nganHang) + kv('Số tài khoản', c.stk, c.stk) + kv('Chủ tài khoản', c.chuTk) +
       kv('Số tiền', tien(soTien), String(soTien)) + kv('Nội dung CK', noiDung, noiDung) + '</div>';
     var gv = c.lienHe || '0326591656';
@@ -741,6 +761,104 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
         else { chepCu(t); done(); }
       };
     });
+    v.querySelectorAll('.ckbtns .mo').forEach(function (b) { b.onclick = function () { chonNganHang(b.dataset); }; });
+    v.querySelectorAll('.ckbtns .luu').forEach(function (b) { b.onclick = function () { luuQR(b); }; });
+  }
+  function chep(t) {
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(function () { chepCu(t); }); else chepCu(t); } catch (e) { chepCu(t); }
+  }
+
+  /* ===== Mở app ngân hàng qua deeplink VietQR (dl.vietqr.io) =====
+     Mã app theo danh sách api.vietqr.io/v2/*-app-deeplinks; dien = app tự điền sẵn STK, số tiền, nội dung. */
+  var APP_NH = [
+    ['mb', 'MB Bank', 1], ['vcb', 'Vietcombank', 0], ['tcb', 'Techcombank', 0], ['icb', 'VietinBank iPay', 1],
+    ['bidv', 'BIDV SmartBanking', 1], ['vba', 'Agribank Plus', 0], ['vpb', 'VPBank NEO', 0], ['acb', 'ACB ONE', 1],
+    ['tpb', 'TPBank Mobile', 0], ['cake', 'Cake', 0], ['ocb', 'OCB OMNI', 1], ['lpb', 'LPBank', 0],
+    ['timo', 'Timo', 0], ['hdb', 'HDBank', 0], ['vib-2', 'MyVIB', 0], ['shb', 'SHB SAHA', 0],
+    ['seab', 'SeABank', 0], ['scb', 'SCB Mobile Banking', 0], ['shbvn', 'Shinhan SOL', 0], ['eib', 'Eximbank EDigi', 0],
+    ['abb', 'ABBank', 0], ['pvcb', 'PVConnect', 0], ['ncb', 'NCB iziMobile', 0], ['klb', 'KienlongBank Plus', 0],
+    ['cimb', 'OCTO by CIMB', 0], ['wvn', 'Woori WON', 0], ['bvb', 'BAOVIET Smart', 0], ['sgicb', 'SAIGONBANK', 0],
+    ['vab', 'Vietbank Digital', 0], ['mbv', 'MBV Bank', 0], ['coopbank', 'Co-opBank', 0]
+  ];
+  function laIOS() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); }
+  function laDienThoai() { return laIOS() || /Android/i.test(navigator.userAgent); }
+  function boDau(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase(); }
+  function linkNH(id, d) {
+    var c = S.data.cfg;
+    return 'https://dl.vietqr.io/pay?app=' + encodeURIComponent(id) + '&ba=' + encodeURIComponent(String(c.stk).replace(/\s/g, '') + '@' + String(c.nganHang).trim().toLowerCase()) +
+      '&am=' + encodeURIComponent(d.tien) + '&tn=' + encodeURIComponent(d.nd);
+  }
+  function chonNganHang(d) {
+    var gan = '';
+    try { gan = localStorage.getItem('ttl_nhApp') || ''; } catch (e) {}
+    var ds = APP_NH.slice().sort(function (a, b) { return (b[0] === gan) - (a[0] === gan); });
+    var os = laIOS() ? 'ios' : 'android';
+    var nen = document.createElement('div');
+    nen.className = 'nhphu';
+    nen.innerHTML = '<div class="nhkhung" role="dialog" aria-label="Chọn ngân hàng"><h3>Chọn app ngân hàng<button aria-label="Đóng">×</button></h3>' +
+      '<div class="small muted">Nội dung chuyển khoản sẽ được chép sẵn. App có nhãn <b style="color:var(--ok)">Điền sẵn</b> tự điền số tiền và nội dung; app khác thì dán nội dung khi chuyển.</div>' +
+      '<input type="search" placeholder="Tìm ngân hàng…" aria-label="Tìm ngân hàng"><div class="nhds">' + ds.map(function (a) {
+        return '<a href="' + esc(linkNH(a[0], d)) + '" target="_top" data-id="' + a[0] + '" data-tim="' + esc(boDau(a[1] + ' ' + a[0])) + '">' +
+          '<img alt="" loading="lazy" referrerpolicy="no-referrer" src="https://cdn.vietqr.io/bank-app-icon/' + a[0] + '-' + os + '.webp" onerror="this.style.visibility=\'hidden\'">' +
+          '<span class="ten">' + esc(a[1]) + (a[0] === gan ? '<br><span class="gan">Dùng lần trước</span>' : '') + '</span>' + (a[2] ? '<span class="tag">Điền sẵn</span>' : '') + '</a>';
+      }).join('') + '</div></div>';
+    document.body.appendChild(nen);
+    var dong = function () { nen.remove(); };
+    nen.onclick = function (e) { if (e.target === nen) dong(); };
+    nen.querySelector('h3 button').onclick = dong;
+    var o = nen.querySelector('input');
+    o.oninput = function () {
+      var q = boDau(o.value.trim());
+      nen.querySelectorAll('.nhds a').forEach(function (a) { a.style.display = !q || a.dataset.tim.indexOf(q) >= 0 ? '' : 'none'; });
+    };
+    nen.querySelectorAll('.nhds a').forEach(function (a) {
+      a.onclick = function () {
+        try { localStorage.setItem('ttl_nhApp', a.dataset.id); } catch (e) {}
+        chep(d.nd);
+        toast('Đã chép nội dung CK. Đang mở app…');
+        setTimeout(dong, 800);
+      };
+    });
+  }
+
+  /* ===== Lưu ảnh QR (PNG) để quét từ thư viện ảnh trong app ngân hàng ===== */
+  function luuQR(b) {
+    if (b._file) return chiaSeAnh(b._file);
+    var t = b.textContent; b.textContent = 'Đang tạo ảnh…'; b.disabled = true;
+    var img = new Image();
+    img.crossOrigin = 'anonymous';
+    var xong = function () { b.textContent = t; b.disabled = false; };
+    img.onload = function () {
+      try {
+        var w = img.naturalWidth || 540, h = img.naturalHeight || 640, k = 2;
+        var cv = document.createElement('canvas'); cv.width = w * k; cv.height = h * k;
+        var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height);
+        cv.toBlob(function (blob) {
+          xong();
+          if (!blob) return toast('Nhấn giữ vào mã QR để lưu ảnh');
+          b._file = new File([blob], 'QR-hoc-phi-' + String(b.dataset.nd).replace(/[^\w]+/g, '-').slice(0, 40) + '.png', { type: 'image/png' });
+          chiaSeAnh(b._file, b);
+        }, 'image/png');
+      } catch (e) { xong(); toast('Nhấn giữ vào mã QR để lưu ảnh'); }
+    };
+    img.onerror = function () { xong(); toast('Nhấn giữ vào mã QR để lưu ảnh'); };
+    // Bản .png của img.vietqr.io chuyển hướng sang .svg mà không kèm CORS → lấy thẳng .svg để vẽ được lên canvas
+    img.src = b.dataset.qr.replace(/\.png\?/, '.svg?');
+  }
+  function chiaSeAnh(f, b) {
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f] }).catch(function (e) {
+        // iOS cần bấm trực tiếp: ảnh đã sẵn, bấm lại lần nữa là mở bảng Lưu ảnh
+        if (e && e.name === 'NotAllowedError') { if (b) b.textContent = 'Bấm để lưu ảnh'; toast('Ảnh đã sẵn, bấm lại để lưu'); }
+      });
+      return;
+    }
+    try {
+      var u = URL.createObjectURL(f), a = document.createElement('a');
+      a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+      toast('Đã lưu ảnh QR. Nếu không thấy, nhấn giữ vào mã QR để lưu');
+    } catch (e) { toast('Nhấn giữ vào mã QR để lưu ảnh'); }
   }
   function chepCu(t) { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); }
 </script>
