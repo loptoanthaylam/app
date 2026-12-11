@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>window.API_URL = "https://script.google.com/macros/s/AKfycbwC8PyVBHHCw7GzuBwQ42DAM9EQtX155wPBB67U0MA9X9l5ikeDyYAm1JQlWqNxUh2O/exec"; window.BAN_APP = "20261211-170329";
+<script>window.API_URL = "https://script.google.com/macros/s/AKfycbwC8PyVBHHCw7GzuBwQ42DAM9EQtX155wPBB67U0MA9X9l5ikeDyYAm1JQlWqNxUh2O/exec"; window.BAN_APP = "20261211-171034";
 if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -131,12 +131,10 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
   .seg { display: flex; background: #e4e9f3; border-radius: 14px; padding: 4px; margin-bottom: 12px; }
   .seg button { flex: 1; border: 0; background: none; padding: 9px; border-radius: 11px; font-weight: 600; color: var(--muted); }
   .seg button.on { background: #fff; color: var(--pri); box-shadow: 0 1px 3px rgba(16,32,72,.12); }
-  .thangbar { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -2px 12px; padding: 2px; }
-  .thangbar::-webkit-scrollbar { display: none; }
-  .thangbar button { flex: none; border: 1.5px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 7px 14px; font-weight: 600; font-size: 14px; }
-  .thangbar button small { display: block; font-size: 10.5px; font-weight: 600; color: var(--muted); margin-top: -1px; }
-  .thangbar button.on { background: var(--grad); color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(0,40,120,.18); }
-  .thangbar button.on small { color: rgba(255,255,255,.85); }
+  .chonthang { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; border-radius: 16px; padding: 10px 12px 10px 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(16,32,72,.08); }
+  .chonthang > span { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-weight: 700; color: var(--ink); }
+  .chonthang > span svg { width: 18px; height: 18px; color: var(--pri); }
+  .chonthang select { font-weight: 700; color: var(--pri); min-width: 0; max-width: 70%; }
   .buoi { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
   .buoi:first-of-type { border-top: 0; }
   select { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); }
@@ -551,10 +549,9 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
   function thanhThang() {
     var ds = cacThang(), nay = thangNay();
     if (S.thang && ds.indexOf(S.thang) < 0) S.thang = nay;
-    var nut = function (k, ten, phu) { return '<button type="button" data-thang="' + k + '" class="' + (S.thang === k ? 'on' : '') + '">' + ten + (phu ? '<small>' + phu + '</small>' : '') + '</button>'; };
-    return '<div class="thangbar" id="thangBar">' + ds.map(function (k) {
-      return nut(k, 'Tháng ' + Number(k.slice(5)), k === nay ? 'Tháng này' : k.slice(0, 4));
-    }).join('') + nut('', 'Tất cả', 'Các tháng') + '</div>';
+    return '<div class="chonthang"><span>' + ic('lich') + 'Xem tháng</span><select id="selThang" aria-label="Chọn tháng">' + ds.map(function (k) {
+      return '<option value="' + k + '"' + (S.thang === k ? ' selected' : '') + '>' + tenThang(k) + (k === nay ? ' (tháng này)' : '') + '</option>';
+    }).join('') + '<option value=""' + (S.thang ? '' : ' selected') + '>Tất cả các tháng</option></select></div>';
   }
   function chuThang() { return S.thang ? (S.thang === thangNay() ? 'tháng này' : tenThang(S.thang).toLowerCase()) : 'các tháng'; }
 
@@ -735,7 +732,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
     v.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { S.tab = b.dataset.go; ve(); window.scrollTo(0, 0); }; });
     v.querySelectorAll('[data-seg]').forEach(function (b) { b.onclick = function () { S.diemTab = b.dataset.seg; ve(); }; });
     v.querySelectorAll('[data-thang]').forEach(function (b) { b.onclick = function () { S.thang = b.dataset.thang; ve(); }; });
-    var on = v.querySelector('#thangBar .on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    var sel = $('selThang'); if (sel) sel.onchange = function () { S.thang = sel.value; ve(); };
     v.querySelectorAll('[data-copy]').forEach(function (b) {
       b.onclick = function () {
         var t = b.dataset.copy;
