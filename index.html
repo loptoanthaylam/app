@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>window.API_URL = "https://script.google.com/macros/s/AKfycbwC8PyVBHHCw7GzuBwQ42DAM9EQtX155wPBB67U0MA9X9l5ikeDyYAm1JQlWqNxUh2O/exec"; window.BAN_APP = "20261210-210941";
+<script>window.API_URL = "https://script.google.com/macros/s/AKfycbwC8PyVBHHCw7GzuBwQ42DAM9EQtX155wPBB67U0MA9X9l5ikeDyYAm1JQlWqNxUh2O/exec"; window.BAN_APP = "20261211-163100";
 if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -402,7 +402,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
     var doiCon = S.ma !== c.ma;
     S.data = c; S.ma = c.ma;
     if (!giuTab) S.tab = 'tong';
-    if (doiCon) S.ccThang = '';
+    if (doiCon) { S.ccThang = ''; S.hpThang = ''; }
     ghiNho();
     $('lgChon').classList.add('hidden'); $('frmLogin').classList.remove('hidden');
     $('scrLogin').classList.add('hidden'); $('scrApp').classList.remove('hidden');
@@ -623,9 +623,15 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
     var d = S.data, c = d.cfg;
     if (!d.hocPhi.length && !S.gop) return '<div class="card"><div class="empty">Chưa có thông tin học phí</div></div>';
     var h = c.hanDong ? '<div class="notice">' + ic('lich') + '<div>Hạn đóng học phí: <b>' + esc(c.hanDong) + '</b></div></div>' : '';
-    h += vGop();
-    if (S.gop && d.hocPhi.length) h += '<div class="small muted" style="margin:4px 4px 10px;font-weight:600">Học phí riêng của ' + esc(d.hs.ten) + '</div>';
-    h += d.hocPhi.map(function (x) {
+    // Chọn tháng: "Tất cả" hoặc một tháng (tháng mới nhất lên đầu)
+    var thangs = []; d.hocPhi.forEach(function (x) { if (thangs.indexOf(x.nhan) < 0) thangs.push(x.nhan); });
+    if (S.hpThang && thangs.indexOf(S.hpThang) < 0) S.hpThang = '';
+    var ds = S.hpThang ? d.hocPhi.filter(function (x) { return x.nhan === S.hpThang; }) : d.hocPhi;
+    if (thangs.length > 1) h += '<div class="card" style="padding:12px 16px"><div class="fee-head" style="align-items:center"><h3 style="margin:0">Xem theo tháng</h3><select id="selHpThang"><option value="">Tất cả</option>' +
+      thangs.map(function (k) { return '<option value="' + esc(k) + '"' + (k === S.hpThang ? ' selected' : '') + '>Tháng ' + esc(k) + '</option>'; }).join('') + '</select></div></div>';
+    if (!S.hpThang) h += vGop();
+    if (S.gop && !S.hpThang && d.hocPhi.length) h += '<div class="small muted" style="margin:4px 4px 10px;font-weight:600">Học phí riêng của ' + esc(d.hs.ten) + '</div>';
+    h += ds.map(function (x) {
       var pill = x.daDong ? '<span class="pill p-ok">Đã đóng</span>' : x.soTien <= 0 ? '<span class="pill p-pri">Miễn phí</span>' : x.tamTinh ? '<span class="pill p-warn">Tạm tính</span>' : '<span class="pill p-bad">Chưa đóng</span>';
       var s = '<div class="card fee ' + (x.daDong || x.soTien <= 0 ? 'ok' : 'no') + '"><div class="fee-head"><div><div class="muted small">Tháng ' + esc(x.nhan) + (x.lop ? ' · ' + esc(x.lop) : '') + '</div><div class="money">' + tien(x.soTien) + '</div></div>' + pill + '</div>' +
         '<div class="small muted">' + esc(x.cachTinh) + '</div>';
@@ -651,6 +657,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
     v.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { S.tab = b.dataset.go; ve(); window.scrollTo(0, 0); }; });
     v.querySelectorAll('[data-seg]').forEach(function (b) { b.onclick = function () { S.diemTab = b.dataset.seg; ve(); }; });
     var sel = $('selThang'); if (sel) sel.onchange = function () { S.ccThang = sel.value; ve(); };
+    var selHp = $('selHpThang'); if (selHp) selHp.onchange = function () { S.hpThang = selHp.value; ve(); };
     v.querySelectorAll('[data-copy]').forEach(function (b) {
       b.onclick = function () {
         var t = b.dataset.copy;
