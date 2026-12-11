@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>window.API_URL = "https://script.google.com/macros/s/AKfycbwC8PyVBHHCw7GzuBwQ42DAM9EQtX155wPBB67U0MA9X9l5ikeDyYAm1JQlWqNxUh2O/exec"; window.BAN_APP = "20261211-203413";
+<script>window.API_URL = "https://script.google.com/macros/s/AKfycbwC8PyVBHHCw7GzuBwQ42DAM9EQtX155wPBB67U0MA9X9l5ikeDyYAm1JQlWqNxUh2O/exec"; window.BAN_APP = "20261211-204905";
 if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -585,7 +585,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
     if (next) h += '<div class="next">' + ic('gio') + '<div>Buổi tới: ' + esc(next) + '</div></div>';
     if (no.length) h += '<div class="card"><div class="fee-head"><div><h3 style="margin:0">Học phí cần đóng</h3><div class="money" style="color:var(--bad)">' + tien(tongNo) + '</div><div class="small muted">' +
       no.map(function (x) { return 'Tháng ' + x.nhan; }).join(', ') + '</div></div><button class="copy" data-go="hp" style="padding:8px 12px">Đóng ngay</button></div></div>';
-    if (S.gop) h += '<div class="card"><div class="fee-head"><div><h3 style="margin:0">Đóng gộp cho ' + S.gop.soCon + ' con</h3><div class="money" style="color:var(--bad)">' + tien(S.gop.soTien) + '</div><div class="small muted">Một mã QR cho tất cả khoản chưa đóng</div></div><button class="copy" data-go="hp" style="padding:8px 12px">Đóng gộp</button></div></div>';
+    var gt = gopNay();
+    if (gt) h += '<div class="card"><div class="fee-head"><div><h3 style="margin:0">' + tieuDeGop(gt) + '</h3><div class="money" style="color:var(--bad)">' + tien(gt.soTien) + '</div><div class="small muted">Một mã QR cho tất cả khoản chưa đóng</div></div><button class="copy" data-go="hp" style="padding:8px 12px">Đóng gộp</button></div></div>';
     h += '<div class="card"><h3>Nhận xét ' + chuThang() + '</h3>' + (nx ? nxCard(nx) : '<div class="empty">Chưa có nhận xét ' + chuThang() + '</div>') + '</div>';
     var dg = dsDiem.slice(0, 3);
     h += '<div class="card"><div class="fee-head"><h3>Điểm ' + chuThang() + '</h3><button class="linkbtn small" data-go="diem">Xem tất cả</button></div>' +
@@ -701,15 +702,21 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
     return s;
   }
 
-  /* Phụ huynh có từ 2 con còn nợ: 1 mã QR cho tổng các khoản chưa đóng của các con */
+  /* Khoản gộp: từ 2 con còn nợ, hoặc 1 con còn từ 2 khoản. Gộp của 1 con chỉ hiện khi đang xem đúng con đó. */
+  function gopNay() {
+    var g = S.gop; if (!g) return null;
+    if (g.soCon > 1) return g;
+    return g.khoan.length && g.khoan[0].ten === S.data.hs.ten ? g : null;
+  }
+  function tieuDeGop(g) { return g.soCon > 1 ? 'Đóng gộp cho ' + g.soCon + ' con' : 'Đóng gộp ' + g.khoan.length + ' khoản'; }
   function vGop() {
-    var g = S.gop; if (!g) return '';
-    var s = '<div class="card fee no gop"><div class="fee-head"><div><div class="muted small">Đóng gộp cho ' + g.soCon + ' con</div><div class="money">' + tien(g.soTien) + '</div></div><span class="pill p-bad">Chưa đóng</span></div>';
+    var g = gopNay(); if (!g) return '';
+    var s = '<div class="card fee no gop"><div class="fee-head"><div><div class="muted small">' + tieuDeGop(g) + '</div><div class="money">' + tien(g.soTien) + '</div></div><span class="pill p-bad">Chưa đóng</span></div>';
     s += '<div class="gopds">' + g.khoan.map(function (k) {
-      return '<div class="kv"><span><b>' + esc(tenGoi(k.ten)) + '</b><span class="muted"> · Tháng ' + esc(k.nhan) + (k.lop ? ' · ' + esc(k.lop) : '') + '</span></span><span class="v">' + tien(k.soTien) + '</span></div>';
+      return '<div class="kv"><span>' + (g.soCon > 1 ? '<b>' + esc(tenGoi(k.ten)) + '</b><span class="muted"> · ' : '<span><b>') + 'Tháng ' + esc(k.nhan) + (g.soCon > 1 ? '' : '</b>') + (k.lop ? ' · ' + esc(k.lop) : '') + '</span></span><span class="v">' + tien(k.soTien) + '</span></div>';
     }).join('') + '</div>';
     s += khoiCK(S.data.cfg, g.soTien, g.noiDungCK, g.qr);
-    s += '<div class="fee-note">Chuyển một lần cho tất cả các khoản trên. Nếu muốn đóng riêng từng con, chọn tên con ở đầu trang và dùng mã QR của từng tháng bên dưới.</div>';
+    s += '<div class="fee-note">Chuyển một lần cho tất cả các khoản trên. ' + (g.soCon > 1 ? 'Nếu muốn đóng riêng từng con, chọn tên con ở đầu trang và dùng mã QR của từng tháng bên dưới.' : 'Nếu muốn đóng riêng từng khoản, dùng mã QR của từng khoản bên dưới.') + '</div>';
     return s + '</div>';
   }
 
@@ -724,7 +731,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
     if (noKhac.length) h += '<div class="notice" style="background:var(--bad-soft);color:var(--bad)">' + ic('hp') + '<div>Còn khoản chưa đóng: ' +
       noKhac.map(function (x) { return '<button class="linkbtn" style="color:var(--bad);text-decoration:underline" data-thang="' + kHP(x) + '"><b>Tháng ' + esc(x.nhan) + '</b></button>'; }).join(', ') + '</div></div>';
     h += vGop();
-    if (S.gop && d.hocPhi.length) h += '<div class="small muted" style="margin:4px 4px 10px;font-weight:600">Học phí riêng của ' + esc(d.hs.ten) + ' · ' + chuThang() + '</div>';
+    var gn = gopNay();
+    if (gn && d.hocPhi.length) h += '<div class="small muted" style="margin:4px 4px 10px;font-weight:600">' + (gn.soCon > 1 ? 'Học phí riêng của ' + esc(d.hs.ten) : 'Đóng riêng từng khoản') + ' · ' + chuThang() + '</div>';
     if (!ds.length) h += '<div class="card"><div class="empty">Chưa có học phí ' + chuThang() + '</div></div>';
     h += ds.map(function (x) {
       var pill = x.daDong ? '<span class="pill p-ok">Đã đóng</span>' : x.soTien <= 0 ? '<span class="pill p-pri">Miễn phí</span>' : x.tamTinh ? '<span class="pill p-warn">Tạm tính</span>' : '<span class="pill p-bad">Chưa đóng</span>';
