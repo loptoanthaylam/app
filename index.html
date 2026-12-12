@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>window.API_URL = "https://script.google.com/macros/s/AKfycbwC8PyVBHHCw7GzuBwQ42DAM9EQtX155wPBB67U0MA9X9l5ikeDyYAm1JQlWqNxUh2O/exec"; window.BAN_APP = "20261211-204905";
+<script>window.API_URL = "https://script.google.com/macros/s/AKfycbwC8PyVBHHCw7GzuBwQ42DAM9EQtX155wPBB67U0MA9X9l5ikeDyYAm1JQlWqNxUh2O/exec"; window.BAN_APP = "20261212-220110";
 if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -115,6 +115,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
   .cai li { margin: 3px 0; }
   .cai .x { position: absolute; top: 6px; right: 8px; background: none; border: 0; font-size: 20px; color: var(--muted); line-height: 1; padding: 4px; }
   .login .cai { margin: 16px 0 0; text-align: left; }
+  .cai a.nut-cai { display: block; box-sizing: border-box; margin-top: 10px; padding: 11px; text-align: center; text-decoration: none; }
 
   /* Lịch */
   .lich { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
@@ -299,6 +300,7 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
 
   /* ---- hướng dẫn thêm app vào màn hình chính (chỉ hiện trên điện thoại) ---- */
   var KEY_CAI = 'phuhuynh_an_huongdan_cai';
+  var LINK_APP = 'loptoanthaylam.github.io/app/';
   function huongDanCai() {
     var ua = navigator.userAgent || '';
     var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
@@ -313,11 +315,18 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
         '<button class="btn" type="button" data-cai-ngay style="margin-top:10px;padding:11px">Cài đặt app</button></div>';
     }
     var trongApp = /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\//i.test(ua);
+    if (trongApp) {
+      // Trong Zalo/Messenger không cài được: nút chuyển sang trình duyệt thật (có app chặn nên vẫn ghi cách làm tay)
+      var mo = ios ? 'x-safari-https://' + LINK_APP : 'intent://' + LINK_APP + '#Intent;scheme=https;package=com.android.chrome;end';
+      return '<div class="cai"><button class="x" type="button" data-an-cai title="Ẩn">×</button>' +
+        '<b class="tt">' + ic('cai') + 'Cài app lên điện thoại</b>' +
+        '<a class="btn nut-cai" href="' + mo + '" target="_top">Mở bằng ' + (ios ? 'Safari' : 'Chrome') + ' để cài</a>' +
+        '<div class="small muted" style="margin-top:8px">Bấm không được thì chạm dấu <b>⋯</b> hoặc <b>⋮</b> ở góc trên, chọn <b>Mở bằng trình duyệt</b>.</div></div>';
+    }
     var b = [];
-    if (trongApp) b.push('Bấm dấu <b>⋯</b> hoặc <b>⋮</b> ở góc trên, chọn <b>Mở bằng trình duyệt</b>' + (ios ? ' (Safari)' : ' (Chrome)') + '.');
     if (ios) {
-      if (!trongApp && /CriOS|FxiOS|EdgiOS/i.test(ua)) b.push('Nên mở link này bằng <b>Safari</b>.');
-      b.push('Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) ở thanh dưới.');
+      if (/CriOS|FxiOS|EdgiOS/i.test(ua)) b.push('Nên mở link này bằng <b>Safari</b>.');
+      b.push('Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) ở thanh dưới. Không thấy thì bấm <b>⋯</b> trước.');
       b.push('Kéo xuống, chọn <b>Thêm vào MH chính</b>, rồi bấm <b>Thêm</b>.');
     } else {
       b.push('Bấm <b>⋮</b> ở góc trên bên phải của Chrome.');
