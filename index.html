@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script>window.API_URL = "https://script.google.com/macros/s/AKfycbwC8PyVBHHCw7GzuBwQ42DAM9EQtX155wPBB67U0MA9X9l5ikeDyYAm1JQlWqNxUh2O/exec"; window.BAN_APP = "20261212-220110";
+<script>window.API_URL = "https://script.google.com/macros/s/AKfycbwC8PyVBHHCw7GzuBwQ42DAM9EQtX155wPBB67U0MA9X9l5ikeDyYAm1JQlWqNxUh2O/exec"; window.BAN_APP = "20261212-220813";
 if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -116,6 +116,19 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
   .cai .x { position: absolute; top: 6px; right: 8px; background: none; border: 0; font-size: 20px; color: var(--muted); line-height: 1; padding: 4px; }
   .login .cai { margin: 16px 0 0; text-align: left; }
   .cai a.nut-cai { display: block; box-sizing: border-box; margin-top: 10px; padding: 11px; text-align: center; text-decoration: none; }
+
+  #bangCai { position: fixed; inset: 0; z-index: 99; background: rgba(8,24,54,.6); display: flex; flex-direction: column; justify-content: flex-end; padding: 0 12px calc(12px + env(safe-area-inset-bottom)); }
+  #bangCai .hop { position: relative; background: var(--card); border-radius: 20px; padding: 18px 16px 14px; max-width: 460px; width: 100%; margin: 0 auto; max-height: 80vh; overflow: auto; box-sizing: border-box; }
+  #bangCai .tt { display: block; font-size: 18px; color: var(--pri); margin-bottom: 8px; }
+  #bangCai .x { position: absolute; top: 8px; right: 10px; background: none; border: 0; font-size: 26px; color: var(--muted); line-height: 1; padding: 6px; }
+  #bangCai .buoc { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; line-height: 1.35; }
+  #bangCai .buoc small { display: block; color: var(--muted); font-weight: 600; }
+  #bangCai .hinh { flex: none; width: 46px; height: 46px; border-radius: 12px; background: var(--pri-soft); display: grid; place-items: center; }
+  #bangCai .hinh svg { width: 26px; height: 26px; fill: none; stroke: var(--pri); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #bangCai .mui { color: #ffd23f; font-size: 30px; line-height: 1; margin-top: 8px; animation: nhun .9s ease-in-out infinite alternate; }
+  #bangCai .mui.giua { align-self: center; }
+  #bangCai .mui.phai { align-self: flex-end; margin-right: 14px; }
+  @keyframes nhun { to { transform: translateY(8px); } }
 
   /* Lịch */
   .lich { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
@@ -317,26 +330,65 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
     var trongApp = /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\//i.test(ua);
     if (trongApp) {
       // Trong Zalo/Messenger không cài được: nút chuyển sang trình duyệt thật (có app chặn nên vẫn ghi cách làm tay)
-      var mo = ios ? 'x-safari-https://' + LINK_APP : 'intent://' + LINK_APP + '#Intent;scheme=https;package=com.android.chrome;end';
+      var mo = ios ? 'x-safari-https://' + LINK_APP + '?cai' : 'intent://' + LINK_APP + '#Intent;scheme=https;package=com.android.chrome;end';
       return '<div class="cai"><button class="x" type="button" data-an-cai title="Ẩn">×</button>' +
         '<b class="tt">' + ic('cai') + 'Cài app lên điện thoại</b>' +
         '<a class="btn nut-cai" href="' + mo + '" target="_top">Mở bằng ' + (ios ? 'Safari' : 'Chrome') + ' để cài</a>' +
         '<div class="small muted" style="margin-top:8px">Bấm không được thì chạm dấu <b>⋯</b> hoặc <b>⋮</b> ở góc trên, chọn <b>Mở bằng trình duyệt</b>.</div></div>';
     }
-    var b = [];
     if (ios) {
-      if (/CriOS|FxiOS|EdgiOS/i.test(ua)) b.push('Nên mở link này bằng <b>Safari</b>.');
-      b.push('Bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên lên) ở thanh dưới. Không thấy thì bấm <b>⋯</b> trước.');
-      b.push('Kéo xuống, chọn <b>Thêm vào MH chính</b>, rồi bấm <b>Thêm</b>.');
-    } else {
-      b.push('Bấm <b>⋮</b> ở góc trên bên phải của Chrome.');
-      b.push('Chọn <b>Thêm vào màn hình chính</b> (hoặc <b>Cài đặt ứng dụng</b>), rồi bấm <b>Thêm</b>.');
+      return '<div class="cai"><button class="x" type="button" data-an-cai title="Ẩn">×</button>' +
+        '<b class="tt">' + ic('cai') + 'Cài app lên iPhone</b>' +
+        '<div class="small muted">Làm một lần, mất khoảng 20 giây.</div>' +
+        '<button class="btn" type="button" data-mo-cai style="margin-top:10px;padding:11px">Xem cách cài (có hình)</button></div>';
     }
+    var b = [];
+    b.push('Bấm <b>⋮</b> ở góc trên bên phải của Chrome.');
+    b.push('Chọn <b>Thêm vào màn hình chính</b> (hoặc <b>Cài đặt ứng dụng</b>), rồi bấm <b>Thêm</b>.');
     return '<div class="cai"><button class="x" type="button" data-an-cai title="Ẩn">×</button>' +
       '<b class="tt">' + ic('cai') + 'Đưa app ra màn hình điện thoại</b>' +
       '<div class="small muted">Lần sau chỉ cần bấm biểu tượng là mở, không phải tìm lại link.</div>' +
       '<ol>' + b.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></div>';
   }
+  /* Bảng hướng dẫn cho iPhone: Apple không cho trang web tự cài, nên chỉ tận nơi nút cần bấm */
+  var HINH_CAI = {
+    cham: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+    chiaSe: '<path d="M12 15V3M8 7l4-4 4 4M8 10H6v11h12V10h-2"/>',
+    them: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
+    xong: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+  };
+  function moHuongDanIphone() {
+    if ($('bangCai')) return;
+    var ua = navigator.userAgent || '';
+    var v = /Version\/(\d+)/.exec(ua);
+    var moi = v && Number(v[1]) >= 26;                       // iOS 26: nút Chia sẻ nằm trong dấu ⋯ ở góc dưới phải
+    var ipad = !/iPhone|iPod/i.test(ua);                     // iPad: nút Chia sẻ ở góc trên phải
+    var safari = !/CriOS|FxiOS|EdgiOS/i.test(ua);
+    var buoc = [];
+    if (!safari) buoc.push(['chiaSe', 'Bấm nút <b>Chia sẻ</b> cạnh thanh địa chỉ.']);
+    else if (ipad) buoc.push(['chiaSe', 'Bấm nút <b>Chia sẻ</b> ở góc trên bên phải.']);
+    else {
+      if (moi) buoc.push(['cham', 'Bấm dấu <b>⋯</b> ở góc dưới bên phải.']);
+      buoc.push(['chiaSe', moi ? 'Chọn <b>Chia sẻ</b>.' : 'Bấm nút <b>Chia sẻ</b> ở giữa thanh dưới cùng.']);
+    }
+    buoc.push(['them', 'Vuốt lên, chọn <b>Thêm vào MH chính</b>. Không thấy thì bấm <b>Xem thêm</b>.']);
+    buoc.push(['xong', 'Bấm <b>Thêm</b> ở góc trên. Xong!']);
+    var mui = safari && !ipad ? '<div class="mui ' + (moi ? 'phai' : 'giua') + '">▼</div>' : '';
+    var d = document.createElement('div');
+    d.id = 'bangCai';
+    d.innerHTML = '<div class="hop"><button class="x" type="button" data-dong-cai title="Đóng">×</button>' +
+      '<b class="tt">Cài K3STUDY lên ' + (ipad ? 'iPad' : 'iPhone') + '</b>' +
+      buoc.map(function (x, i) {
+        return '<div class="buoc"><span class="hinh"><svg viewBox="0 0 24 24">' + HINH_CAI[x[0]] + '</svg></span><div><small>Bước ' + (i + 1) + '</small>' + x[1] + '</div></div>';
+      }).join('') +
+      '<div class="small muted">Sau đó mở biểu tượng K3STUDY ngoài màn hình và đăng nhập một lần.</div></div>' + mui;
+    document.body.appendChild(d);
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    if (e.target.closest('[data-mo-cai]')) return moHuongDanIphone();
+    if (e.target.closest('[data-dong-cai]') || e.target.id === 'bangCai') { var d = $('bangCai'); if (d) d.remove(); }
+  });
   function daCaiApp() {
     try { return window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; }
   }
@@ -360,6 +412,8 @@ if ('serviceWorker' in navigator) window.addEventListener('load', function () { 
     var box = t.closest('.cai'); if (box) box.remove();
   });
   $('lgCai').innerHTML = huongDanCai();
+  // bấm "Mở bằng Safari để cài" từ Zalo thì sang Safari bảng hướng dẫn tự hiện
+  if (/[?&]cai\b/.test(location.search) && /iPhone|iPad|iPod/i.test(navigator.userAgent) && !daCaiApp() && !/Zalo|FBAN|FBAV|Messenger/i.test(navigator.userAgent)) moHuongDanIphone();
 
   /* ---- tự cập nhật: bản web (GitHub Pages) so số phiên bản mỗi lần mở app, có bản mới thì tải lại ---- */
   function kiemTraBanMoi() {
