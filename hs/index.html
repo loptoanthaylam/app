@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.API_URL = "https://script.google.com/macros/s/AKfycbxjSdCixziWYMiANsfe-bMobS-T9kGPPZnC5ILNtdrDmBSGsFg8VS2A82BHBqplNZeM/exec"; window.BAN_APP = "20261230-161401";
+<script>window.API_URL = "https://script.google.com/macros/s/AKfycbxjSdCixziWYMiANsfe-bMobS-T9kGPPZnC5ILNtdrDmBSGsFg8VS2A82BHBqplNZeM/exec"; window.BAN_APP = "20261230-162635";
 if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>K3STUDY Học sinh</title>
@@ -207,7 +207,7 @@ const kho = {
   xoa(k) { try { localStorage.removeItem(k); } catch (e) {} },
 };
 let DL = null, token = kho.lay(KHOA_TOKEN), tabHienTai = 'trang-chu', loaiTaiLieu = '';
-let dangNop = '', loiNop = '', dangGui = false;
+let dangNop = '', loiNop = '', dangGui = false, lanTai = 0;
 let nhap = {}; // bài làm đang soạn, giữ lại khi màn hình vẽ lại
 
 async function goi(fn, args) {
@@ -631,10 +631,14 @@ async function taiLai() {
   if (!token) return;
   $('trang-thai').textContent = 'Đang cập nhật…';
   const cua = token;
+  lanTai = Date.now();
   try {
     const d = await goi('layDuLieu', [cua]);
     if (cua !== token) return;
-    DL = d; kho.ghi(KHOA_DL, JSON.stringify(DL)); hienApp();
+    const doi = JSON.stringify(d) !== JSON.stringify(DL);
+    DL = d; kho.ghi(KHOA_DL, JSON.stringify(DL));
+    // Đang xem thì chỉ vẽ lại khi có gì mới, không kéo màn hình về đầu trang
+    if ($('app').hidden) hienApp(); else if (doi) ve();
     $('trang-thai').textContent = '';
   } catch (e) {
     if (cua !== token) return;
@@ -675,7 +679,12 @@ $('b-thoat').addEventListener('click', () => thoat());
 $('tim').addEventListener('input', veBuoi);
 $('chuong').addEventListener('change', veBuoi);
 document.querySelectorAll('nav [data-tab]').forEach(b => b.addEventListener('click', () => moTab(b.dataset.tab)));
-document.addEventListener('visibilitychange', () => { if (!document.hidden) kiemTraBan(); });
+/* Mở lại app hoặc đang để app mở thì tự lấy dữ liệu mới. Không làm khi đang nộp bài: chọn ảnh xong quay lại sẽ mất ảnh đã chọn. */
+function lamMoi(cach) {
+  if (token && !document.hidden && !dangGui && tabHienTai !== 'nop' && Date.now() - lanTai > cach) taiLai();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { kiemTraBan(); lamMoi(30000); } });
+setInterval(() => lamMoi(290000), 60000);
 
 /* Có bản giao diện mới trên GitHub thì tự tải lại */
 function kiemTraBan() {
