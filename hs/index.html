@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.API_URL = "https://script.google.com/macros/s/AKfycbxjSdCixziWYMiANsfe-bMobS-T9kGPPZnC5ILNtdrDmBSGsFg8VS2A82BHBqplNZeM/exec"; window.BAN_APP = "20261230-155117";
+<script>window.API_URL = "https://script.google.com/macros/s/AKfycbxjSdCixziWYMiANsfe-bMobS-T9kGPPZnC5ILNtdrDmBSGsFg8VS2A82BHBqplNZeM/exec"; window.BAN_APP = "20261230-161401";
 if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>K3STUDY Học sinh</title>
@@ -96,6 +96,15 @@ label.o input{margin-top:6px;font-weight:400}
 .rong{width:100%;margin-top:16px}
 .loi{color:var(--do);font-size:14px;margin:12px 0 0;min-height:1.5em}
 .loc{display:grid;gap:8px;margin-top:16px}
+.o3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.o3 .the{margin:0;padding:12px 8px;text-align:center}
+.o3 b{display:block;font-size:28px;font-weight:800;line-height:1.2;color:var(--xanh)}
+.o3 .muon b{color:var(--cam)}
+.o3 .vang b{color:var(--do)}
+.so{flex:none;font-size:20px;font-weight:800;color:var(--xanh)}
+.tt{flex:none;font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;background:var(--nhat);color:var(--xanh)}
+.tt.muon,.tt.vang_phep{background:var(--camnen);color:var(--cam)}
+.tt.vang{background:var(--donen);color:var(--do)}
 .chip{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 12px}
 .chip button{min-height:38px;padding:4px 14px;border-radius:99px;border:1px solid var(--vien);background:#fff;color:var(--mo);font-size:14px;font-weight:600;cursor:pointer}
 .chip button[aria-pressed=true]{background:var(--xanh);border-color:var(--xanh);color:#fff}
@@ -103,7 +112,7 @@ a.dong{text-decoration:none;color:var(--chu)}
 a.dong>svg{color:var(--xanh2)}
 
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--vien);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav .khung{display:grid;grid-template-columns:repeat(5,1fr);padding:4px 4px 2px}
+nav .khung{display:grid;grid-template-columns:repeat(6,1fr);padding:4px 2px 2px}
 nav button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;padding:4px 0;border:0;background:none;color:var(--mo);font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap}
 nav button svg{width:44px;height:28px;padding:3px 11px;border-radius:99px}
 nav button[aria-current=page]{color:var(--xanh)}
@@ -163,6 +172,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
       <div id="ds-buoi"></div>
     </section>
     <section id="t-bai-tap" hidden></section>
+    <section id="t-diem" hidden></section>
     <section id="t-tai-lieu" hidden></section>
     <section id="t-nop" hidden></section>
     <section id="t-tai-khoan" hidden>
@@ -181,6 +191,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
     <button data-tab="trang-chu"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Trang chủ</button>
     <button data-tab="buoi"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Buổi học</button>
     <button data-tab="bai-tap"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>Bài tập</button>
+    <button data-tab="diem"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6M3 20h18"/></svg>Điểm</button>
     <button data-tab="tai-lieu"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Tài liệu</button>
     <button data-tab="tai-khoan"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-5 8-5s6.5 1 8 5"/></svg>Tài khoản</button>
   </div></nav>
@@ -530,7 +541,46 @@ function ve() {
   $('t-bai-tap').replaceChildren(el('h2', null, 'Chưa làm (' + chuaLam.length + ')'), nhomBai(chuaLam, 'Em không còn bài nào chưa làm.'),
     el('h2', null, 'Đã làm (' + (baiTap.length - chuaLam.length) + ')'), nhomBai(baiTap.filter(b => daXong(b, xong)), 'Chưa có bài nào đã làm.'));
   veTaiLieu();
+  veDiem();
   veNop();
+}
+
+let mucDiem = 'diem', thangCC = '';
+const tenKy = ky => ky ? 'Tháng ' + ((ky - 1) % 12 + 1) + '/' + Math.floor((ky - 1) / 12) : 'Bài thi khác';
+const thuCua = iso => { const p = iso.split('-'); return ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][new Date(+p[0], p[1] - 1, +p[2]).getDay()]; };
+
+function chipChon(ds, dang, chon) {
+  return el('div', { class: 'chip' }, ds.map(([ma, chu]) => {
+    const n = el('button', { 'aria-pressed': String(ma === dang) }, chu);
+    n.addEventListener('click', () => { chon(ma); veDiem(); });
+    return n;
+  }));
+}
+
+function veDiem() {
+  const h = DL.hocTap, noi = $('t-diem');
+  if (!h) return noi.replaceChildren(el('h2', null, 'Điểm và chuyên cần'), theTrong('Chưa lấy được dữ liệu. Em thử mở lại sau ít phút.'));
+  const dau = chipChon([['diem', 'Điểm số'], ['cc', 'Chuyên cần']], mucDiem, m => { mucDiem = m; });
+  if (mucDiem === 'diem') {
+    const ky = [...new Set(h.diem.map(d => d.ky))];
+    return noi.replaceChildren(dau, ...(ky.length ? ky.flatMap(k => [el('h2', null, tenKy(k)),
+      el('div', { class: 'the ds' }, h.diem.filter(d => d.ky === k).map(d =>
+        el('div', { class: 'dong' }, el('div', { class: 'giua' }, el('h3', null, d.bai)), el('b', { class: 'so' }, d.diem))))])
+      : [theTrong('Chưa có điểm nào. Em thấy thiếu thì nhắn thầy.')]));
+  }
+  const thang = [...new Set(h.cc.map(x => x.ngay.slice(0, 7)))].sort().reverse().slice(0, 6);
+  if (!thang.length) return noi.replaceChildren(dau, theTrong('Chưa có dữ liệu điểm danh. Em thấy thiếu thì nhắn thầy.'));
+  if (!thang.includes(thangCC)) thangCC = thang[0];
+  const ds = h.cc.filter(x => x.ngay.startsWith(thangCC));
+  const dem = (...tt) => ds.filter(x => tt.includes(x.tt)).length;
+  const o = (chu, so, lop) => el('div', { class: 'the ' + lop }, el('b', null, String(so)), el('span', { class: 'phu' }, chu));
+  const nhieuLop = new Set(ds.map(x => x.lop)).size > 1;
+  noi.replaceChildren(dau,
+    chipChon(thang.map(t => [t, 'Tháng ' + Number(t.slice(5)) + '/' + t.slice(0, 4)]), thangCC, t => { thangCC = t; }),
+    el('div', { class: 'o3' }, o('buổi đi học', dem('co_mat', 'muon'), ''), o('lần đi muộn', dem('muon'), 'muon'), o('buổi vắng', dem('vang', 'vang_phep'), 'vang')),
+    el('div', { class: 'the ds' }, ds.map(x => el('div', { class: 'dong' }, oLich(x.ngay),
+      el('div', { class: 'giua' }, el('h3', null, thuCua(x.ngay)), nhieuLop ? el('div', { class: 'phu' }, x.lop) : ''),
+      el('span', { class: 'tt ' + x.tt }, x.nhan)))));
 }
 
 function veTaiLieu() {
@@ -560,7 +610,7 @@ function veBuoi() {
 function moTab(t) {
   tabHienTai = t;
   document.body.dataset.tab = t;
-  ['trang-chu', 'buoi', 'bai-tap', 'tai-lieu', 'tai-khoan', 'nop'].forEach(x => { $('t-' + x).hidden = x !== t; });
+  ['trang-chu', 'buoi', 'bai-tap', 'diem', 'tai-lieu', 'tai-khoan', 'nop'].forEach(x => { $('t-' + x).hidden = x !== t; });
   document.querySelectorAll('[data-tab]').forEach(b => { if (b.tagName !== 'BUTTON') return; if (b.dataset.tab === (t === 'nop' ? 'bai-tap' : t)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   scrollTo(0, 0);
 }

@@ -1,5 +1,5 @@
 // Lưu khung trang để mở nhanh; luôn thử bản mới trước, mất mạng mới dùng bản lưu.
-const BAN = 'k3hs-20261230-155117';
+const BAN = 'k3hs-20261230-161401';
 self.addEventListener('install', e => { e.waitUntil(caches.open(BAN).then(c => c.addAll(['./', './manifest.webmanifest']))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('k3hs-') && k !== BAN).map(k => caches.delete(k)))));
