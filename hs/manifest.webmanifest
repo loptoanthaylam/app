@@ -1,0 +1,29 @@
+{
+  "name": "K3STUDY Học sinh",
+  "short_name": "K3 Học sinh",
+  "lang": "vi",
+  "description": "Buổi học, video và bài tập – Lớp Toán Thầy Lâm",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f4fa",
+  "theme_color": "#0a3d8f",
+  "icons": [
+    {
+      "src": "../icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "../icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "../icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
