@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<script>window.API_URL = "https://script.google.com/macros/s/AKfycbxjSdCixziWYMiANsfe-bMobS-T9kGPPZnC5ILNtdrDmBSGsFg8VS2A82BHBqplNZeM/exec"; window.BAN_APP = "20261230-162635";
+<script>window.API_URL = "https://script.google.com/macros/s/AKfycbxjSdCixziWYMiANsfe-bMobS-T9kGPPZnC5ILNtdrDmBSGsFg8VS2A82BHBqplNZeM/exec"; window.BAN_APP = "20261230-200000";
 if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>K3STUDY Học sinh</title>
@@ -177,6 +177,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
     <section id="t-nop" hidden></section>
     <section id="t-tai-khoan" hidden>
       <h2>Đổi mật khẩu</h2>
+      <p class="bao" id="bat-buoc" hidden><span>Em cần đổi mật khẩu ban đầu để dùng app. Mật khẩu mới từ 6 kí tự, khác mật khẩu được phát.</span></p>
       <form class="the" id="f-mk">
         <label class="o">Mật khẩu hiện tại<input id="mk-cu" type="password" autocomplete="current-password" required></label>
         <label class="o">Mật khẩu mới (từ 6 kí tự)<input id="mk-moi" type="password" autocomplete="new-password" minlength="6" required></label>
@@ -185,6 +186,8 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
         <p class="loi" id="loi-mk" role="alert"></p>
       </form>
       <button class="nut rong" id="b-thoat">Đăng xuất</button>
+      <button class="nut rong" id="b-thoat-het" style="margin-top:10px">Đăng xuất khỏi mọi máy</button>
+      <p class="loi" id="loi-thoat" role="alert"></p>
     </section>
   </main>
   <nav aria-label="Mục chính"><div class="khung">
@@ -344,7 +347,7 @@ async function gui(fn, maBai, noiDung) {
   try {
     const d = await goi(fn, [cua, maBai, JSON.stringify(noiDung)]);
     if (cua !== token) { dangGui = false; return; }
-    DL = d; kho.ghi(KHOA_DL, JSON.stringify(DL));
+    DL = d; kho.ghi(KHOA_DL, JSON.stringify(DL)); nhoMay(d, d.thietBi);
     if (nhap[maBai]) { if (fn === 'nopAnh') nhap[maBai].anh = []; }
     loiNop = '';
   } catch (e) {
@@ -500,6 +503,8 @@ function ve() {
   if (!DL) return;
   $('ten').textContent = DL.hs.ten;
   $('lop').textContent = DL.hs.lop + ', mã ' + DL.hs.ma;
+  $('bat-buoc').hidden = !DL.hs.phaiDoiMk;
+  document.querySelector('nav').hidden = !!DL.hs.phaiDoiMk;
   const xong = daLam();
   const buoi = DL.buoi || [];
   const baiTap = buoi.filter(b => b.btvn);
@@ -608,6 +613,7 @@ function veBuoi() {
 }
 
 function moTab(t) {
+  if (DL && DL.hs.phaiDoiMk) t = 'tai-khoan';
   tabHienTai = t;
   document.body.dataset.tab = t;
   ['trang-chu', 'buoi', 'bai-tap', 'diem', 'tai-lieu', 'tai-khoan', 'nop'].forEach(x => { $('t-' + x).hidden = x !== t; });
@@ -621,6 +627,8 @@ function hienDangNhap(thongBao) {
   document.body.style.paddingBottom = '0';
   $('loi-dn').textContent = thongBao || '';
 }
+/* Dấu máy quen: giữ cả sau khi đăng xuất. */
+function nhoMay(d, may) { if (may) kho.ghi('hs_may_' + d.hs.ma, may); }
 function thoat(thongBao) {
   token = null; DL = null; tabHienTai = 'trang-chu'; nhap = {}; dangNop = '';
   kho.xoa(KHOA_TOKEN); kho.xoa(KHOA_DL);
@@ -636,7 +644,7 @@ async function taiLai() {
     const d = await goi('layDuLieu', [cua]);
     if (cua !== token) return;
     const doi = JSON.stringify(d) !== JSON.stringify(DL);
-    DL = d; kho.ghi(KHOA_DL, JSON.stringify(DL));
+    DL = d; kho.ghi(KHOA_DL, JSON.stringify(DL)); nhoMay(d, d.thietBi);
     // Đang xem thì chỉ vẽ lại khi có gì mới, không kéo màn hình về đầu trang
     if ($('app').hidden) hienApp(); else if (doi) ve();
     $('trang-thai').textContent = '';
@@ -651,8 +659,9 @@ $('f-dn').addEventListener('submit', async e => {
   e.preventDefault();
   $('b-dn').disabled = true; $('loi-dn').textContent = 'Đang đăng nhập…';
   try {
-    const r = await goi('dangNhap', [$('ma').value, $('mk').value]);
-    token = r.token; DL = r.duLieu;
+    const ma = $('ma').value.replace(/\s/g, '');
+    const r = await goi('dangNhap', [ma, $('mk').value, kho.lay('hs_may_' + ma) || '']);
+    token = r.token; DL = r.duLieu; nhoMay(DL, DL.thietBi);
     kho.ghi(KHOA_TOKEN, token); kho.ghi(KHOA_DL, JSON.stringify(DL));
     $('f-dn').reset(); $('loi-dn').textContent = '';
     document.body.style.paddingBottom = '';
@@ -666,16 +675,27 @@ $('f-mk').addEventListener('submit', async e => {
   const loi = $('loi-mk');
   if ($('mk-moi').value !== $('mk-lai').value) { loi.textContent = 'Hai lần nhập mật khẩu mới chưa giống nhau.'; return; }
   $('b-mk').disabled = true; loi.textContent = 'Đang đổi…';
+  const batBuoc = DL.hs.phaiDoiMk;
   try {
     const r = await goi('doiMatKhau', [token, $('mk-cu').value, $('mk-moi').value]);
-    token = r.token; kho.ghi(KHOA_TOKEN, token);
+    token = r.token; kho.ghi(KHOA_TOKEN, token); nhoMay(DL, r.thietBi);
     DL.hs.phaiDoiMk = false; kho.ghi(KHOA_DL, JSON.stringify(DL));
     $('f-mk').reset(); ve(); loi.textContent = 'Đã đổi mật khẩu.';
+    if (batBuoc) { loi.textContent = ''; moTab('trang-chu'); taiLai(); }
   } catch (err) { if (err.hetHan) thoat(err.message); else loi.textContent = err.message; }
   $('b-mk').disabled = false;
 });
 
 $('b-thoat').addEventListener('click', () => thoat());
+$('b-thoat-het').addEventListener('click', async () => {
+  $('b-thoat-het').disabled = true; $('loi-thoat').textContent = 'Đang đăng xuất…';
+  try {
+    await goi('dangXuatMoiMay', [token]);
+    $('loi-thoat').textContent = '';
+    thoat('Đã đăng xuất khỏi mọi máy.');
+  } catch (err) { if (err.hetHan) thoat(err.message); else $('loi-thoat').textContent = err.message; }
+  $('b-thoat-het').disabled = false;
+});
 $('tim').addEventListener('input', veBuoi);
 $('chuong').addEventListener('change', veBuoi);
 document.querySelectorAll('nav [data-tab]').forEach(b => b.addEventListener('click', () => moTab(b.dataset.tab)));
